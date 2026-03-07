@@ -1,0 +1,28 @@
+sitemaps:
+  - https://docs.example.com/sitemap.xml
+
+out_dir: ./output
+out_pattern: /pages/{slug}.md
+
+# Optional: rewrite every sitemap page URL to local origin while preserving path/query/fragment
+origin_override: http://localhost:3000
+
+workers: 8
+timeout: 15s
+user_agent: llmfy/1.0
+max_failure_rate: 0.10
+
+respect_robots: true
+respect_noindex: true
+include_subdomains: false
+
+exclude_patterns:
+  - "*utm_*"
+  - "re:.*/private/.*"
+
+request_delay_ms: 0
+
+# Optional explicit TUI toggle
+# tui: true
+
+report_path: .llmfy-report.json
