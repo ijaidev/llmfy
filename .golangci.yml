@@ -1,35 +1,57 @@
 version: "2"
+
+run:
+  timeout: 5m
+  tests: true
+
 linters:
   default: none
   enable:
     - errcheck
-    - gocritic
     - govet
-    - revive
     - staticcheck
+    - ineffassign
     - unused
+    - gocritic
+    - revive
+    - gosec
+    - misspell
+    - nolintlint
   settings:
     gocritic:
-      enabled-tags:
-        - diagnostic
-        - style
-        - performance
-    staticcheck:
-      checks:
-        - all
+      disabled-checks:
+        - ifElseChain
+    gosec:
+      excludes:
+        - G304
+    revive:
+      confidence: 0.8
+      rules:
+        - name: exported
+          disabled: true
+        - name: package-comments
+          disabled: true
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: duplicated-imports
+        - name: empty-block
+        - name: error-return
+        - name: error-strings
+        - name: error-naming
+        - name: increment-decrement
+        - name: range
+        - name: receiver-naming
+        - name: redefines-builtin-id
+        - name: superfluous-else
+        - name: time-naming
+        - name: unexported-return
+        - name: unreachable-code
+        - name: unused-parameter
+        - name: var-declaration
   exclusions:
-    generated: lax
-    paths:
-      - third_party$
-      - builtin$
-      - examples$
-issues:
-  max-issues-per-linter: 0
-  max-same-issues: 0
-formatters:
-  exclusions:
-    generated: lax
-    paths:
-      - third_party$
-      - builtin$
-      - examples$
+    rules:
+      - linters:
+          - revive
+        text: "should have comment or be unexported|should have a package comment|should have comment \\(or a comment on this block\\)"

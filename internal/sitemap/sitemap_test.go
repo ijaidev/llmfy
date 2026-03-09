@@ -14,12 +14,12 @@ func TestDiscoverURLSetAndSitemapIndex(t *testing.T) {
 		w.Header().Set("Content-Type", "application/xml")
 		switch r.URL.Path {
 		case "/index.xml":
-			fmt.Fprintf(w, `<?xml version="1.0" encoding="UTF-8"?>
+			_, _ = fmt.Fprintf(w, `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap><loc>%s/child.xml</loc></sitemap>
 </sitemapindex>`, srv.URL)
 		case "/child.xml":
-			fmt.Fprintf(w, `<?xml version="1.0" encoding="UTF-8"?>
+			_, _ = fmt.Fprintf(w, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>%s/a</loc></url>
   <url><loc>%s/b</loc></url>

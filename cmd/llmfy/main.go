@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"os"
 
 	"llmfy/cmd/llmfy/root"
@@ -10,7 +11,9 @@ import (
 func main() {
 	ctx := context.Background()
 	if err := root.Execute(ctx); err != nil {
-		os.Stderr.WriteString(err.Error() + "\n")
+		if _, werr := fmt.Fprintln(os.Stderr, err.Error()); werr != nil {
+			os.Exit(1)
+		}
 		os.Exit(1)
 	}
 }

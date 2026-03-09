@@ -137,7 +137,7 @@ func NewReporter() *Reporter {
 	p := tea.NewProgram(m)
 	r := &Reporter{program: p}
 	go func() {
-		_ = p.Start()
+		_, _ = p.Run()
 	}()
 	return r
 }

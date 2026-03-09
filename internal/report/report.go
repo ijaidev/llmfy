@@ -99,7 +99,8 @@ func (j *JSONReporter) Finalize(sum events.RunSummary) error {
 	defer j.mu.Unlock()
 	var warns []events.RunEvent
 	var fails []events.RunEvent
-	for _, ev := range j.events {
+	for i := range j.events {
+		ev := j.events[i]
 		if ev.Level == events.LevelWarn || ev.Kind == events.KindWarning {
 			warns = append(warns, ev)
 		}
@@ -118,6 +119,7 @@ func (j *JSONReporter) Finalize(sum events.RunSummary) error {
 	if err != nil {
 		return err
 	}
+	// #nosec G306 -- report artifact is intentionally readable by CI/users.
 	if err := os.WriteFile(j.path, b, 0o644); err != nil {
 		return fmt.Errorf("write report file: %w", err)
 	}

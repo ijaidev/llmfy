@@ -41,7 +41,7 @@ func (c *Client) Do(req *http.Request) (*http.Response, error) {
 func (c *Client) Get(ctx context.Context, rawURL string) (Response, error) {
 	var lastErr error
 	for attempt := 0; attempt < 3; attempt++ {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, http.NoBody)
 		if err != nil {
 			return Response{}, err
 		}
@@ -56,9 +56,12 @@ func (c *Client) Get(ctx context.Context, rawURL string) (Response, error) {
 		}
 
 		body, readErr := io.ReadAll(io.LimitReader(resp.Body, 10<<20))
-		resp.Body.Close()
+		closeErr := resp.Body.Close()
 		if readErr != nil {
 			return Response{}, readErr
+		}
+		if closeErr != nil {
+			return Response{}, closeErr
 		}
 		if resp.StatusCode >= 500 && attempt < 2 {
 			lastErr = fmt.Errorf("status %d", resp.StatusCode)

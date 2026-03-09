@@ -97,7 +97,7 @@ func Discover(ctx context.Context, client Client, roots []string) ([]string, err
 }
 
 func fetchXML(ctx context.Context, client Client, sitemapURL string) ([]byte, *url.URL, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, sitemapURL, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, sitemapURL, http.NoBody)
 	if err != nil {
 		return nil, nil, fmt.Errorf("build sitemap request %s: %w", sitemapURL, err)
 	}
@@ -105,7 +105,9 @@ func fetchXML(ctx context.Context, client Client, sitemapURL string) ([]byte, *u
 	if err != nil {
 		return nil, nil, fmt.Errorf("fetch sitemap %s: %w", sitemapURL, err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close()
+	}()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return nil, nil, fmt.Errorf("fetch sitemap %s: status %d", sitemapURL, resp.StatusCode)
 	}

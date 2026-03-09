@@ -22,7 +22,7 @@ func TestRunWithOriginOverrideNoindexAndFailure(t *testing.T) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/xml")
-		fmt.Fprintf(w, `<?xml version="1.0" encoding="UTF-8"?>
+		_, _ = fmt.Fprintf(w, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>%s/ok</loc></url>
   <url><loc>%s/noindex</loc></url>
@@ -79,6 +79,7 @@ func TestRunWithOriginOverrideNoindexAndFailure(t *testing.T) {
 	}
 
 	outFile := filepath.Join(outDir, "pages", "ok.md")
+	// #nosec G304 -- test reads file path generated within temporary test directory.
 	b, err := os.ReadFile(outFile)
 	if err != nil {
 		t.Fatalf("read output file: %v", err)

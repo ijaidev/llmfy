@@ -108,7 +108,7 @@ func (r *RobotsChecker) load(ctx context.Context, base string) (*robotstxt.Robot
 	}
 	r.mu.Unlock()
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/robots.txt", nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/robots.txt", http.NoBody)
 	if err != nil {
 		return nil, err
 	}
@@ -116,7 +116,9 @@ func (r *RobotsChecker) load(ctx context.Context, base string) (*robotstxt.Robot
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close()
+	}()
 	if resp.StatusCode == http.StatusNotFound {
 		r.mu.Lock()
 		r.cache[base] = nil

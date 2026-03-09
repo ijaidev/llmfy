@@ -48,6 +48,7 @@ func Load(path string) (Config, error) {
 	if path == "" {
 		return cfg, nil
 	}
+	// #nosec G304 -- config path is intentionally user-provided CLI input.
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return Config{}, fmt.Errorf("read config: %w", err)

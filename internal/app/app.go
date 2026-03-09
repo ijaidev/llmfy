@@ -97,14 +97,12 @@ func Run(ctx context.Context, cfg config.Config, reporter events.Reporter) (even
 	converter := convert.New()
 
 	for i := 0; i < cfg.Workers; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for task := range jobs {
 				res := processTask(ctx, cfg, task, fetcher, robots, converter)
 				results <- res
 			}
-		}()
+		})
 	}
 
 	go func() {
@@ -157,13 +155,14 @@ func Run(ctx context.Context, cfg config.Config, reporter events.Reporter) (even
 			emit(reporter, events.LevelInfo, events.KindProgress, "", "progress", "", summary, total)
 			continue
 		}
-		if written {
+		switch {
+		case written:
 			summary.Written++
 			emit(reporter, events.LevelInfo, events.KindLog, res.Task.EffectiveURL.String(), "wrote "+fullPath, "", summary, total)
-		} else if unchanged {
+		case unchanged:
 			summary.Unchanged++
 			emit(reporter, events.LevelDebug, events.KindLog, res.Task.EffectiveURL.String(), "unchanged "+fullPath, "", summary, total)
-		} else {
+		default:
 			emit(reporter, events.LevelInfo, events.KindLog, res.Task.EffectiveURL.String(), "dry-run would write "+fullPath, "", summary, total)
 		}
 		emit(reporter, events.LevelInfo, events.KindProgress, "", "progress", "", summary, total)

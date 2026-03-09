@@ -27,7 +27,7 @@ func newRootCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "llmfy",
 		Short: "Convert sitemap website pages into LLM-friendly markdown files",
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			loaded, err := config.Load(cfgPath)
 			if err != nil {
 				return err
@@ -156,9 +156,9 @@ func shouldUseTUI(cfg config.Config, noTUI bool) bool {
 	return term.IsTerminal(int(os.Stdout.Fd()))
 }
 
-func failureRateExceeded(summary events.RunSummary, max float64) bool {
+func failureRateExceeded(summary events.RunSummary, threshold float64) bool {
 	if summary.Processed == 0 {
 		return false
 	}
-	return float64(summary.Failed)/float64(summary.Processed) > max
+	return float64(summary.Failed)/float64(summary.Processed) > threshold
 }

@@ -57,6 +57,7 @@ func EnsureUniquePath(relPath, key string, used map[string]string) string {
 
 func WriteIfChanged(baseDir, relPath, content string, dryRun bool) (written bool, unchanged bool, fullPath string, err error) {
 	fullPath = filepath.Join(baseDir, filepath.FromSlash(relPath))
+	// #nosec G304 -- fullPath is resolved from validated template/output directory.
 	if existing, readErr := os.ReadFile(fullPath); readErr == nil {
 		if string(existing) == content {
 			return false, true, fullPath, nil
@@ -65,9 +66,11 @@ func WriteIfChanged(baseDir, relPath, content string, dryRun bool) (written bool
 	if dryRun {
 		return false, false, fullPath, nil
 	}
+	// #nosec G301 -- CLI output directories are expected to be user-readable/traversable.
 	if err := os.MkdirAll(filepath.Dir(fullPath), 0o755); err != nil {
 		return false, false, fullPath, err
 	}
+	// #nosec G306 -- generated markdown is intentionally shareable in repos.
 	if err := os.WriteFile(fullPath, []byte(content), 0o644); err != nil {
 		return false, false, fullPath, err
 	}
